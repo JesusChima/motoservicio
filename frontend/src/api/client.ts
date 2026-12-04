@@ -1,17 +1,23 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 
-export async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
+
+export async function request<T>(
+  path: string,
+  options?: RequestInit,
+): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    ...options,
+    cache: "no-store",
     headers: {
       "Content-Type": "application/json",
       ...(options?.headers ?? {}),
     },
-    ...options,
   });
 
-  if (!response.ok) {
-    throw new Error(`Error ${response.status}: ${response.statusText}`);
+  if (!res.ok) {
+    const error = await res.json().catch(() => null);
+    throw new Error(error?.error || `Error ${res.status} en ${path}`);
   }
 
-  return response.json() as Promise<T>;
+  return res.json() as Promise<T>;
 }

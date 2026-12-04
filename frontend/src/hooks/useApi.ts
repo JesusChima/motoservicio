@@ -1,39 +1,17 @@
-import { useEffect, useState } from "react";
+import {useState, useEffect} from 'react';
 
-export function useApi<T>(apiFn: () => Promise<T>, initialValue: T) {
-  const [data, setData] = useState<T>(initialValue);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+export function useApi<T>(fn: ()=> Promise<T>, initial:T){
+    const [data, setData] = useState(initial);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-  useEffect(() => {
-    let isMounted = true;
+    useEffect(()=>{
+       fn()
+       .then(setData)
+       .catch((e:Error)=>setError(e.message))
+       .finally(()=> setLoading(false))
+    }, [fn]);
 
-    const fetchData = async () => {
-      try {
-        const result = await apiFn();
-        if (isMounted) {
-          setData(result);
-          setError(null);
-        }
-      } catch (err: unknown) {
-        if (isMounted) {
-          setError(
-            err instanceof Error ? err.message : "Error al cargar datos",
-          );
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchData();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [apiFn]);
-
-  return { data, loading, error };
+   return {data, loading, error}
+   
 }
